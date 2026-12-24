@@ -33,6 +33,17 @@ public class Listener extends NotificationListenerService {
     private String key = "";
     private Long shown;
     private boolean hadCover;
+    private static Listener instance;
+    private MediaController active;
+
+    static void control(String action) {
+        if (instance == null || instance.active == null) return;
+        MediaController.TransportControls t = instance.active.getTransportControls();
+        if (action.endsWith("PREV")) t.skipToPrevious();
+        else if (action.endsWith("NEXT")) t.skipToNext();
+        else if (playing(instance.active)) t.pause();
+        else t.play();
+    }
 
     private final MediaController.Callback callback = new MediaController.Callback() {
         @Override public void onMetadataChanged(MediaMetadata m) { refresh(); }
@@ -44,6 +55,7 @@ public class Listener extends NotificationListenerService {
     private final Runnable tick = this::refresh;
 
     @Override public void onListenerConnected() {
+        instance = this;
         sessions = getSystemService(MediaSessionManager.class);
         ComponentName me = new ComponentName(this, Listener.class);
         sessions.addOnActiveSessionsChangedListener(onSessions, me, handler);
@@ -53,6 +65,7 @@ public class Listener extends NotificationListenerService {
     @Override public void onListenerDisconnected() {
         if (sessions != null) sessions.removeOnActiveSessionsChangedListener(onSessions);
         watch(null);
+        instance = null;
     }
 
     private void watch(List<MediaController> list) {
@@ -75,6 +88,8 @@ public class Listener extends NotificationListenerService {
         MediaController player = null;
         for (MediaController c : watched) if (playing(c)) { player = c; break; }
         if (player == null && !watched.isEmpty()) player = watched.get(0);
+        active = player;
+        MusicWidget.state(this, player == null ? null : player.getPackageName(), player != null && playing(player));
         if (player == null) return;
         MediaMetadata m = player.getMetadata();
         if (m == null) return;

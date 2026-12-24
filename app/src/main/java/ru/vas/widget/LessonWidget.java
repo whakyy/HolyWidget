@@ -17,13 +17,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class LessonWidget extends AppWidgetProvider {
-    static final String EXAMPLE = "Пн\n8:30-9:15 Математика\n9:25-10:10 Русский язык\n10:30-11:15 Физика\n"
-            + "Вт\n8:30-9:15 История\n9:25-10:10 Английский";
     private static final String[][] DAYS = {{"вс", "воскресенье"}, {"пн", "понедельник"}, {"вт", "вторник"},
             {"ср", "среда"}, {"чт", "четверг"}, {"пт", "пятница"}, {"сб", "суббота"}};
 
     static String schedule(Context c) {
-        return c.getSharedPreferences("w", Context.MODE_PRIVATE).getString("lessons", EXAMPLE);
+        return c.getSharedPreferences("w", Context.MODE_PRIVATE).getString("lessons", "");
     }
 
     static void refresh(Context c) {
